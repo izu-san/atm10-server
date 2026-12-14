@@ -17,15 +17,18 @@ services:
     volumes:
       - ./data:/data
       - ./config:/config:ro
+      - ./packs:/packs:ro
 
     environment:
       EULA: ${EULA:?.env で EULA=TRUE を設定してください}
 
-      # Modpack: CurseForge から自動取得（jar はリポジトリに入れない）
-      TYPE: AUTO_CURSEFORGE
-      CF_API_KEY: ${CF_API_KEY:?.env に CurseForge API キーを設定してください}
-      CF_SLUG: all-the-mods-10
-      CF_FILENAME_MATCHER: ${ATM10_VERSION:-}
+      # Modpack: ATM 公式サーバーパックを NeoForge サーバーとして展開
+      # （zip は ./fetch-pack.sh で ./packs に取得。jar はリポジトリに入れない）
+      TYPE: NEOFORGE
+      VERSION: "1.21.1"
+      NEOFORGE_VERSION: ${NEOFORGE_VERSION:?.env に NEOFORGE_VERSION を設定してください}
+      GENERIC_PACK: /packs/ServerFiles-${ATM10_VERSION:?.env に ATM10_VERSION を設定してください}.zip
+      # ./config の中身を /data/config に上書きコピー
       SYNC_SKIP_NEWER_IN_DESTINATION: "false"
 
       # JVM

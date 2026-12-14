@@ -2,7 +2,7 @@
 
 [All the Mods 10](https://www.curseforge.com/minecraft/modpacks/all-the-mods-10)（Minecraft 1.21.1 / NeoForge）をソロで遊ぶためのローカルサーバー。すべて Docker 内で完結します。
 
-- サーバー: [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server)（`AUTO_CURSEFORGE` で Modpack を自動取得）
+- サーバー: [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server)（ATM 公式サーバーパックを `GENERIC_PACK` として NeoForge で起動）
 - バックアップ: [itzg/mc-backup](https://github.com/itzg/docker-mc-backup)（RCON で save-off → tar.zst → 再開）
 - 公開ポートは `127.0.0.1:25565` のみ。コンテナは UID 1000・全 capability 削除で動作
 
@@ -10,6 +10,7 @@
 
 ```sh
 cp .env.example .env    # EULA / CF_API_KEY / MC_PLAYER / RCON_PASSWORD を設定
+./fetch-pack.sh         # 公式サーバーパックを ./packs に取得（バージョン指定可: ./fetch-pack.sh 8.7）
 docker compose up -d
 docker compose logs -f mc       # 初回は Modpack のダウンロードで数分かかる
 ```
@@ -25,7 +26,7 @@ docker compose logs -f mc       # 初回は Modpack のダウンロードで数�
 
 ## リポジトリに入れないもの
 
-- `data/` — ワールドと MOD 本体（MOD は再配布不可のものが多いため、起動時に取得）
+- `data/`, `packs/` — ワールド・サーバーパック・MOD 本体（MOD は再配布不可のものが多いため、各自で取得）
 - `.env` — API キー・パスワード
 - バックアップ — `BACKUP_DIR`（別ディスク推奨）
 
@@ -33,4 +34,13 @@ MOD の設定を変えたいときは `config/` に置きます（起動時に `
 
 ## アップデート
 
-`.env` の `ATM10_VERSION` を変えて `docker compose up -d`。その前にバックアップを取ってください。
+```sh
+docker exec atm10-backup backup now
+./fetch-pack.sh          # 最新版を取得して .env を更新
+docker compose down
+rm -rf data/mods         # 旧バージョンで消えた MOD が残らないように
+docker compose up -d     # zip が変わると自動で再展開される
+```
+
+> `AUTO_CURSEFORGE` を使わないのは、CurseForge の API キーによっては検索 API（slug 解決）が 403 になるため。
+> `fetch-pack.sh` はプロジェクト ID 指定のエンドポイントだけを使います。
