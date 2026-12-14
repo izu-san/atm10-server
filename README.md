@@ -15,7 +15,7 @@ docker compose up -d
 docker compose logs -f mc       # 初回は Modpack のダウンロードで数分かかる
 ```
 
-クライアントは Prism Launcher などで同じバージョンの ATM10 を入れ、`localhost` に接続します。
+クライアントは Prism Launcher などで同じバージョンの ATM10 を入れ、`127.0.0.1` に接続します（`localhost` は IPv6 の ::1 に解決されて繋がらないことがある）。
 
 | 操作 | コマンド |
 |---|---|
